@@ -1,12 +1,11 @@
 import './App.css'
 import UserList from './components/UserList'
-const App = () => {
+
+export default function App() {
   return (
-    <>
-      <div>
-        <UserList/>   
-      </div>
-    </>
+    <main>
+      <h1>User directory</h1>
+      <UserList />
+    </main>
   )
 }
-export default App

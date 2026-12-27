@@ -1,16 +1,45 @@
-# React + Vite
+# React User Directory
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+[Deutsch](#deutsch) · [English](#english)
 
-Currently, two official plugins are available:
+## Deutsch
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Die App lädt Beispielprofile von [JSONPlaceholder](https://jsonplaceholder.typicode.com/users). Gib einen Teil eines Namens ein, um die Liste zu filtern. Mit **Show website** kannst du die Website einer Person einblenden.
 
-## React Compiler
+Die Suche läuft direkt im Browser und ignoriert Groß- und Kleinschreibung. Die App zeigt an, ob sie noch lädt, das Verzeichnis leer ist oder die Suche keine Treffer ergibt. Schlägt die Anfrage fehl, kannst du sie mit **Try again** wiederholen.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Technik und Start
 
-## Expanding the Oxlint configuration
+Die App verwendet JavaScript, React, Axios, CSS und Vite. Du brauchst Node.js ab Version 22.12, npm und eine Internetverbindung. Führe im Projektordner diese Befehle aus.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```sh
+npm ci
+npm run dev
+```
+
+Öffne die lokale Adresse, die Vite im Terminal anzeigt. Du brauchst keinen API-Schlüssel. Mit `npm run lint` prüfst du den Code, mit `npm run build` erstellst du die Produktionsversion.
+
+### Was ich gelernt habe
+
+Ich habe gelernt, beim Laden von API-Daten unterschiedliche Zustände gezielt zu behandeln. Dazu gehören die Wartezeit, eine leere Liste und Fehler. Außerdem habe ich die Filterlogik von der Darstellung der Ergebnisse getrennt.
+
+## English
+
+The app loads sample profiles from [JSONPlaceholder](https://jsonplaceholder.typicode.com/users). Type part of a name to filter the list. Select **Show website** to reveal a person's website.
+
+Search runs in the browser and ignores letter case. The app distinguishes between loading, an empty directory and a search with no matches. If the request fails, select **Try again** to retry.
+
+### Technology and setup
+
+The app uses JavaScript, React, Axios, CSS and Vite. You need Node.js 22.12 or later, npm and an internet connection. Run these commands from the project directory.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. No API key is required. Use `npm run lint` to check the code and `npm run build` to create a production build.
+
+### What I learned
+
+Fetching a user directory from an API taught me to handle loading, empty and error states explicitly in React. I also learned to keep filtering separate from rendering the results.

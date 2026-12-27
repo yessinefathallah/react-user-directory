@@ -1,58 +1,82 @@
-import axios from "axios";
-import { useEffect, useState } from "react";
+import axios from 'axios'
+import { useEffect, useState } from 'react'
 
-const UserList = () => {
-    const [Listusers, setListusers] = useState([]);
-    const [Loading, setLoading] = useState(false);
-    const [Error, setError] = useState(null);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [ id , setId] = useState(null);
-
-    const filteredUsers = Listusers.filter((user) =>
-        user.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
-    useEffect(() => {
-        const getUsers =  async() => {
-            try {
-                setLoading(true);
-                const res = await axios.get('https://jsonplaceholder.typicode.com/users');
-                setListusers(res.data);
-                console.log(res.data);
-                setError(null);
-            } catch (error) {
-                console.log(error);
-                setError(error);
-            }
-            finally {
-                setLoading(false);
-            }
-        }
-        getUsers();
-    },[])
-    if (Loading) {return <h1>Loading...</h1>
-    }
-    if (Error) {
-        return <h1>{Error.message}</h1>
-    }
-    return (
-        <div>
-            <h1>List</h1>
-            <input
-              type="text" value={searchTerm}   onChange={(e) => setSearchTerm(e.target.value)}   />
-                <ul>
-                    {filteredUsers.map((user) => (
-                    <li key={user.id}>
-                        {user.name}
-                        <button onClick={() => setId(id === user.id ? null : user.id)}>
-                            {id === user.id ? 'Hide Details' : 'Show Details'}
-                        </button>
-                        {id === user.id ? <h2>{user.website}</h2> : null}
-                    </li>
-                    ))}
-                </ul>
-        </div>
-                )
-    
+function filterByName(users, search) {
+  const query = search.trim().toLowerCase()
+  return users.filter(user => user.name.toLowerCase().includes(query))
 }
-export default UserList;
+
+export default function UserList() {
+  const [users, setUsers] = useState([])
+  const [status, setStatus] = useState('loading')
+  const [search, setSearch] = useState('')
+  const [expandedId, setExpandedId] = useState(null)
+
+  useEffect(() => {
+    if (status !== 'loading') return
+    const controller = new AbortController()
+
+    async function loadUsers() {
+      try {
+        const { data } = await axios.get('https://jsonplaceholder.typicode.com/users', {
+          signal: controller.signal,
+          timeout: 10000,
+        })
+        if (controller.signal.aborted) return
+        if (!Array.isArray(data) || !data.every(user =>
+          user?.id != null && typeof user.name === 'string' && typeof user.website === 'string'
+        )) {
+          setStatus('error')
+          return
+        }
+        setUsers(data)
+        setStatus('ready')
+      } catch {
+        if (!controller.signal.aborted) setStatus('error')
+      }
+    }
+
+    loadUsers()
+    return () => controller.abort()
+  }, [status])
+
+  if (status === 'loading') return <p role="status">Loading users…</p>
+  if (status === 'error') {
+    return (
+      <div>
+        <p role="alert">Could not load the directory. Check your connection and try again.</p>
+        <button onClick={() => setStatus('loading')}>Try again</button>
+      </div>
+    )
+  }
+  if (!users.length) return <p role="status">The directory is empty.</p>
+
+  const matches = filterByName(users, search)
+  return (
+    <>
+      <label>
+        Search by name
+        <input type="search" value={search} onChange={event => setSearch(event.target.value)} />
+      </label>
+      {!matches.length && <p role="status">No matching names. Try a different search.</p>}
+      <ul>
+        {matches.map(user => {
+          const expanded = expandedId === user.id
+          return (
+            <li key={user.id}>
+              <strong>{user.name}</strong>
+              <button
+                aria-expanded={expanded}
+                aria-label={(expanded ? 'Hide website for ' : 'Show website for ') + user.name}
+                onClick={() => setExpandedId(expanded ? null : user.id)}
+              >
+                {expanded ? 'Hide website' : 'Show website'}
+              </button>
+              {expanded && <p>Website: {user.website}</p>}
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
+}
